@@ -15,8 +15,9 @@ def generate(alert):
     """Generate a reviewed interpretation with the pinned Windows CPU model."""
     import subprocess
     engine = ROOT/".runtime/llm/llama-cli.exe"
-    weights = ROOT/".runtime/llm/qwen.gguf"
-    if not (engine.is_file() and weights.is_file()):
+    candidates = (ROOT/".runtime/llm/qwen-repaired.gguf", ROOT/".runtime/llm/qwen.gguf")
+    weights = next((path for path in candidates if path.is_file() and _can_read(path)), None)
+    if not engine.is_file() or weights is None:
         raise FileNotFoundError("Run setup_llm.py to install the local Windows CPU model.")
     prompt = "<|im_start|>system\n"+PROMPT+"<|im_end|>\n<|im_start|>user\n"+json.dumps({**alert, "analyst_guidance": NOTES[alert["context"]]})+"<|im_end|>\n<|im_start|>assistant\n"
     alternatives = {
@@ -26,13 +27,25 @@ def generate(alert):
     }
     allowed = (NOTES[alert["context"]], alternatives[alert["context"]])
     grammar = "root ::= " + " | ".join(json.dumps(option) for option in allowed)
-    result = subprocess.run([str(engine), "-m", str(weights), "--grammar", grammar, "--no-conversation", "--no-display-prompt",
-        "--simple-io", "-t", "4", "-c", "1024", "-n", "140", "--temp", "0",
-        "-s", "42", "-p", prompt], stdin=subprocess.DEVNULL, capture_output=True, encoding="utf8",
-        errors="replace", timeout=120, check=True)
+    try:
+        result = subprocess.run([str(engine), "-m", str(weights), "--grammar", grammar, "--no-conversation", "--no-display-prompt",
+            "--simple-io", "-t", "4", "-c", "1024", "-n", "140", "--temp", "0",
+            "-s", "42", "-p", prompt], stdin=subprocess.DEVNULL, capture_output=True, encoding="utf8",
+            errors="replace", timeout=120, check=True)
+    except subprocess.CalledProcessError as exc:
+        detail = (exc.stderr or exc.stdout or "").strip().splitlines()
+        detail = " ".join(detail[-3:])[-600:]
+        raise RuntimeError(f"The local model could not run. {detail or 'llama.cpp exited with an error.'}") from exc
     answer = result.stdout.replace("[end of text]", "").strip()
     if not answer:
         raise ValueError("The model returned an empty draft")
     if answer not in allowed:
         raise ValueError("Draft failed the evidence-specific wording check")
     return alert["evidence"] + "\n\n" + answer, "Qwen2.5 0.5B Instruct Q4_K_M / llama.cpp b5046"
+
+def _can_read(path):
+    try:
+        with path.open("rb"):
+            return True
+    except OSError:
+        return False

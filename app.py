@@ -38,10 +38,17 @@ with queue:
         mode_key = "mode_"+key
         draft_key = "draft_"+key
         if st.button("Generate with local AI"):
+            st.session_state.pop(f"generation_error_{key}", None)
+            st.session_state.pop(f"generation_success_{key}", None)
             try:
                 st.session_state[draft_key], st.session_state[mode_key] = generate(alert)
-            except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
-                st.warning(f"Local generation unavailable. Check the local AI setup in README. {exc}")
+                st.session_state[f"generation_success_{key}"] = True
+            except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as exc:
+                st.session_state[f"generation_error_{key}"] = str(exc)
+        if st.session_state.get(f"generation_success_{key}"):
+            st.success("Local AI generated a draft with Qwen.")
+        if st.session_state.get(f"generation_error_{key}"):
+            st.error(f"Local AI could not generate a draft: {st.session_state[f'generation_error_{key}']}")
         mode = st.session_state.get(mode_key,"Offline draft from Codex-authored wording")
         st.caption(mode)
         if draft_key not in st.session_state:
