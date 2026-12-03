@@ -1,7 +1,7 @@
 # Prompt library and reproducibility
 
 ## Incident drafting
-The exact system instruction is analyst.txt. analyst.py packages the selected alert with analyst guidance, wraps it in the Qwen chat format and constrains decoding to two pre-reviewed interpretations per evidence type. The app independently copies the evidence into the draft. The candidate mapping originates from the detection rule. For a generic traffic anomaly the assistant abstains. Model: Qwen2.5 0.5B Instruct Q4_K_M, pinned GGUF revision and checksum in setup_llm.py. llama.cpp b5046; temperature 0; seed 42; context 1024; maximum 140 generated tokens; four CPU threads.
+The exact system instruction is analyst.txt. analyst.py packages the selected alert with analyst guidance, wraps it in the Qwen chat format and constrains decoding to four allowed assessment and verification combinations per evidence type. The app independently copies the evidence into the draft. The candidate mapping originates from the detection rule. For a generic traffic anomaly the assistant abstains. Model: Qwen2.5 0.5B Instruct Q4_K_M, pinned GGUF revision and checksum in setup_llm.py. llama.cpp b5046; temperature 0; seed 42; context 1024; maximum 256 generated tokens; four CPU threads.
 
 ## Research and NotebookLM study prompt
 Use NIST SP 800-94, the UCI KDD Cup 1999 data record, and MITRE ATT&CK T1110, T1046 and T1498. Explain which evidence supports each technique, and distinguish a suspicion from a confirmed incident. What innocent behavior might explain repeated login failures? Cite each source and identify what this historical benchmark cannot demonstrate.

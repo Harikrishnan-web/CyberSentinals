@@ -51,6 +51,28 @@ def main():
         ui.button[0].click().run(timeout=120)
         check("Live CPU model drafts using current evidence", True,
               "Qwen2.5" in ui.session_state["mode_student-b"] and auth[0]["evidence"] in ui.text_area[0].value)
+    from device import summarize
+    def sockets(n):
+        return "\n".join(f"TCP 10.0.0.1:51000 192.0.2.4:{80+i} SYN_SENT 123" for i in range(n))
+    for count, priority in [(3, []), (8, ["Medium"]), (20, ["High"])]:
+        check(f"TCP pending threshold {count}", priority, [a["severity"] for a in summarize(sockets(count),"sample")[1]])
+    check("Loopback excluded", 0, summarize("TCP 127.0.0.1:51000 127.0.0.1:80 ESTABLISHED 123","sample")[2])
+    ui.toggle[0].set_value(True).run()
+    check("Device mode starts paused", False, next(t.value for t in ui.toggle if t.label=="Monitor this device"))
+    from unittest.mock import patch
+    sample = summarize(sockets(20), "test UTC")
+    with patch("device.snapshot", return_value=("test UTC", sample)):
+        next(t for t in ui.toggle if t.label=="Monitor this device").set_value(True).run()
+        next(b for b in ui.button if b.label.startswith("Review High")).click().run()
+        check("Pinned device finding retains original evidence", sample[1][0]["evidence"], ui.session_state["device_report"]["evidence"])
+        check("Device report presents structured verification plan", True, "## Verification plan" in ui.text_area[0].value)
+        if (ROOT/".runtime/llm/qwen.gguf").is_file():
+            next(b for b in ui.button if b.label=="Generate with local AI").click().run(timeout=120)
+            check("Local model writes detailed device assessment", True,
+                  "Qwen2.5" in ui.session_state["mode_"+ui.session_state["device_report"]["review_key"]] and
+                  all(title in ui.text_area[0].value for title in ("## Assessment", "## Verification plan", "## Escalation criteria")))
+        ui.checkbox[0].check().run()
+        check("Device report export enabled after review", False, ui.get("download_button")[0].proto.disabled)
     (ROOT/"results/scenarios.json").write_text(json.dumps(checks,indent=2))
     print(json.dumps(checks,indent=2))
     if not all(c["passed"] for c in checks):

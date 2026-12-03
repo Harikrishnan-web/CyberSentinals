@@ -124,5 +124,67 @@
     "expected": true,
     "observed": true,
     "passed": true
+  },
+  {
+    "scenario": "TCP pending threshold 3",
+    "expected": [],
+    "observed": [],
+    "passed": true
+  },
+  {
+    "scenario": "TCP pending threshold 8",
+    "expected": [
+      "Medium"
+    ],
+    "observed": [
+      "Medium"
+    ],
+    "passed": true
+  },
+  {
+    "scenario": "TCP pending threshold 20",
+    "expected": [
+      "High"
+    ],
+    "observed": [
+      "High"
+    ],
+    "passed": true
+  },
+  {
+    "scenario": "Loopback excluded",
+    "expected": 0,
+    "observed": 0,
+    "passed": true
+  },
+  {
+    "scenario": "Device mode starts paused",
+    "expected": false,
+    "observed": false,
+    "passed": true
+  },
+  {
+    "scenario": "Pinned device finding retains original evidence",
+    "expected": "At test UTC, PID 123 had 20 TCP entries across 1 remote addresses and 20 remote ports, with 20 in SYN_SENT.",
+    "observed": "At test UTC, PID 123 had 20 TCP entries across 1 remote addresses and 20 remote ports, with 20 in SYN_SENT.",
+    "passed": true
+  },
+  {
+    "scenario": "Device report presents structured verification plan",
+    "expected": true,
+    "observed": true,
+    "passed": true
+  },
+  {
+    "scenario": "Local model writes detailed device assessment",
+    "expected": true,
+    "observed": true,
+    "passed": true
+  },
+  {
+    "scenario": "Device report export enabled after review",
+    "expected": false,
+    "observed": false,
+    "passed": true
   }
 ]

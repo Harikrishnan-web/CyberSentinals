@@ -18,6 +18,8 @@ checks = json.loads((ROOT/"results/scenarios.json").read_text())
 scores = metrics["scores"]
 passed = sum(c["passed"] for c in checks)
 
+FILES = json.loads((HERE/"file-guide.json").read_text())
+
 def diagram():
     im = Image.new("RGB", (1100, 250), "#ffffff")
     d = ImageDraw.Draw(im)
@@ -72,7 +74,7 @@ def guide():
     p("Select Authentication. Compare student-b with student-a, then click Generate with local AI. Read the evidence and edit the draft. Confirm your review to enable the report download. Switch to Network to see model votes and open Model evaluation for the full test results.")
     h("How an event becomes an incident draft",1)
     doc.add_picture(str(HERE/"architecture.png"),width=Inches(6.35))
-    p("The two inputs describe different observations. A network row contains connection measurements. An authentication event records a timestamp, account and action. Their alerts meet in a single priority queue. The program takes no action on accounts or network devices.")
+    p("The two inputs describe different observations. A network row contains connection measurements. An authentication event records a timestamp, account and action. Their alerts meet in a single priority queue. Device mode adds a separate TCP metadata input. It groups connections by PID and ranks findings using socket counts. The program takes no action on accounts or network devices.")
     h("Why an analyst reviews each alert",2)
     p("A failed sign-in can reflect a stale credential, a typo or hostile activity. The analyst checks timing and context, verifies a claimed reset and reviews subsequent sign-ins. A technique label is a hypothesis. A human owns the incident decision.")
     doc.add_page_break()
@@ -107,6 +109,21 @@ def guide():
     p("Stolfo, Fan, Lee, Prodromidis and Chan. KDD Cup 1999 Data. UCI Machine Learning Repository, 1999. doi.org/10.24432/C51C7N. Reduced derivative under CC BY 4.0.")
     p("Scarfone and Mell. Guide to Intrusion Detection and Prevention Systems. NIST SP 800-94, 2007. csrc.nist.gov/pubs/sp/800/94/final. MITRE ATT&CK technique pages T1110, T1046 and T1498 are linked in prompts/research.md.")
     p("Software documentation and model credits appear in prompts/research.md. Codex assisted with code, drafts, research synthesis and presentation. NotebookLM generated a cited study note from MITRE, NIST and UCI. The local summary, question, source mapping and verification note are in prompts/notebooklm-notes.md.")
+    doc.add_page_break()
+    h("Monitoring a Windows device",1)
+    p("Use the sidebar to switch to Real-time device mode and enable Monitor this device. Every five seconds the dashboard reads the host TCP table and groups remote sockets by process ID. The display includes counts and sample time. Loopback and listening endpoints are excluded. Collection stops when the monitor is disabled.")
+    p("Eight pending connections or twelve distinct remote ports trigger Medium priority. Twenty pending connections, or both Medium conditions together, trigger High. These are classroom triage rules. Retries, updates and ordinary applications can cross them. The live feed has no labeled ground truth. Benchmark precision and recall apply only to the saved KDD test split.")
+    p("Select a finding to freeze the observed evidence, generate a local draft, edit the disposition and confirm review before downloading. Compare the observation with the process role and subsequent samples. Short-lived connections between polls can be missed. TCP snapshots omit packet content, UDP and process identity beyond PID. The monitor observes the machine running Streamlit.")
+    h("Why the notebook is included",2)
+    p("NotebookLM used the MITRE, NIST and UCI sources to generate study notes. The reviewer corrected the implication that failed authentication establishes hostile intent. The saved note, citations and review correction are in prompts/notebooklm-notes.md. Notebook access is independent of dashboard operation.")
+    doc.add_page_break()
+    h("Repository file reference",1)
+    for section, entries in FILES.items():
+        h(section,2)
+        for filename, description in entries.items():
+            line=p()
+            line.add_run(filename+"  ").bold=True
+            line.add_run(description)
     doc.save(HERE/"CyberSentinel.docx")
 
 def slides():
@@ -139,6 +156,13 @@ def slides():
     slide("Random forest caught 428 of 440 threats",[f"{r['model']}    {r['precision']:.1%} precision     {r['recall']:.1%} recall" for r in scores],"765 KDD test records. Random forest raised two false alarms. Its recall on the withheld portsweep family was 93.6%. The sample is historical and deliberately rebalanced.")
     slide("An invented reset changed the draft design",["The unrestricted model claimed student B had recently reset a password.","The released model chooses an evidence-specific interpretation. The app inserts the observed events.","The analyst checks the mapping and approves the export."],"Show results/unconstrained-draft.json against results/live-draft.json. Explain why a narrow drafting role suits this demonstration.")
     slide("Live incident review",["Open student B and generate a local draft.","Compare the evidence with student A, then review and export a report.","Open Model evaluation to show the held-out results."],"Run the Windows launcher in advance. If the local generator is unavailable, disclose use of the offline wording. Research links, limitations and the scenario answer key are included with the guide.")
+    slide("Switch between samples and this device",["Alert review uses bundled evidence and trained detectors.","Live replay reveals saved records at one-second intervals.","Real-time device mode reads the Windows host TCP table every five seconds."],"Enable monitoring only on the device you intend to review. Loopback entries are excluded.")
+    slide("Rank connection patterns by process",["Medium: eight pending connections or twelve remote ports.","High: twenty pending connections, or both Medium conditions.","A busy process can be legitimate. Freeze the evidence and check its role."],"These are triage thresholds. The KDD benchmark scores do not measure their real-world accuracy.")
+    slide("Write a report from frozen evidence",["Select a finding to preserve the timestamp and counts.","Generate the local assessment and review its suggested checks.","Record the disposition, confirm review and export the report."],"Evidence and report structure come from code. Qwen generates within a reviewed grammar. No account or device response is automated.")
+    slide("NotebookLM grounded the research",["MITRE supplies the threat vocabulary. NIST describes detection systems.","UCI documents the historical intrusion benchmark and its license.","Reviewers corrected the assumption that failed sign-ins establish an attack."],"The notebook link, actual question, source mapping and verification note are in prompts/notebooklm-notes.md.")
+    slide("Upgrade an existing installation",["Pull the project changes, stop the previous server and relaunch.","Each device keeps its own Python runtime and local model.","The monitor uses the Windows netstat utility and adds no Python dependency."],"Devices need Windows x64 and AVX2 for the bundled Qwen path. Offline report wording remains available.")
+    for section, entries in FILES.items():
+        slide(section,[f"{filename}   {description}" for filename,description in entries.items()], "Repository reference. "+ " ".join(entries.values()))
     deck.save(HERE/"CyberSentinel.pptx")
 
 if __name__=="__main__":
