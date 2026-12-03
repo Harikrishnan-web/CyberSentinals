@@ -1,0 +1,12 @@
+{
+  "alert": {
+    "id": "student-b",
+    "severity": "High",
+    "source": "Authentication",
+    "evidence": "8 distinct failure timestamps for student-b between 2026-11-01T10:01:00+00:00 and 2026-11-01T10:01:07+00:00. Recent reset in sample: False.",
+    "candidate": "T1110",
+    "context": "failures"
+  },
+  "model": "Qwen2.5 0.5B Instruct Q4_K_M / llama.cpp b5046",
+  "output": "## Incident overview\nAuthentication observation student-b has high review priority.\n\n## Observed evidence\n8 distinct failure timestamps for student-b between 2026-11-01T10:01:00+00:00 and 2026-11-01T10:01:07+00:00. Recent reset in sample: False.\n\n## Assessment\nRepeated failures warrant review for possible brute force (T1110). A mistyped or cached password could produce similar events. Check the account's sign-in history before escalating.\n\n## Alternative explanation\nRepeated failures can reflect guessing, typing errors or an unattended client.\n\n## Verification plan\nCheck whether the owner recognizes the activity and inspect later authentication outcomes. Document the time and source of the corroborating observation.\n\n## Escalation criteria\nEscalate if independent records show unfamiliar successful access or a broader pattern.\n\n## Analyst disposition\nRecord corroborating evidence, the review decision and follow-up owner before exporting."
+}

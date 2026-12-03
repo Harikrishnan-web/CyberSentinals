@@ -1,0 +1,190 @@
+[
+  {
+    "scenario": "Normal burst of 20 successes",
+    "expected": 0,
+    "observed": 0,
+    "passed": true
+  },
+  {
+    "scenario": "Single failed login",
+    "expected": 0,
+    "observed": 0,
+    "passed": true
+  },
+  {
+    "scenario": "Five failures within two minutes",
+    "expected": 1,
+    "observed": 1,
+    "passed": true
+  },
+  {
+    "scenario": "Five failures spaced three minutes apart",
+    "expected": 0,
+    "observed": 0,
+    "passed": true
+  },
+  {
+    "scenario": "Duplicate records",
+    "expected": 0,
+    "observed": 0,
+    "passed": true
+  },
+  {
+    "scenario": "Four failures at threshold boundary",
+    "expected": 0,
+    "observed": 0,
+    "passed": true
+  },
+  {
+    "scenario": "Out-of-order delivery",
+    "expected": 1,
+    "observed": 1,
+    "passed": true
+  },
+  {
+    "scenario": "Adversarial noise mixed with valid records",
+    "expected": [
+      1,
+      2
+    ],
+    "observed": [
+      1,
+      2
+    ],
+    "passed": true
+  },
+  {
+    "scenario": "Reset context changes review priority",
+    "expected": [
+      "student-b:High",
+      "student-a:Medium"
+    ],
+    "observed": [
+      "student-b:High",
+      "student-a:Medium"
+    ],
+    "passed": true
+  },
+  {
+    "scenario": "Possible technique in offline draft",
+    "expected": true,
+    "observed": true,
+    "passed": true
+  },
+  {
+    "scenario": "No repeated feature vectors across split",
+    "expected": 0,
+    "observed": 0,
+    "passed": true
+  },
+  {
+    "scenario": "New attack family excluded from training",
+    "expected": 0,
+    "observed": 0,
+    "passed": true
+  },
+  {
+    "scenario": "Majority detected on portsweep",
+    "expected": true,
+    "observed": true,
+    "passed": true
+  },
+  {
+    "scenario": "Majority detected on neptune",
+    "expected": true,
+    "observed": true,
+    "passed": true
+  },
+  {
+    "scenario": "Dashboard renders",
+    "expected": 0,
+    "observed": 0,
+    "passed": true
+  },
+  {
+    "scenario": "Export requires review",
+    "expected": true,
+    "observed": true,
+    "passed": true
+  },
+  {
+    "scenario": "Reviewed report available",
+    "expected": false,
+    "observed": false,
+    "passed": true
+  },
+  {
+    "scenario": "Network evidence available",
+    "expected": true,
+    "observed": true,
+    "passed": true
+  },
+  {
+    "scenario": "Live CPU model drafts using current evidence",
+    "expected": true,
+    "observed": true,
+    "passed": true
+  },
+  {
+    "scenario": "TCP pending threshold 3",
+    "expected": [],
+    "observed": [],
+    "passed": true
+  },
+  {
+    "scenario": "TCP pending threshold 8",
+    "expected": [
+      "Medium"
+    ],
+    "observed": [
+      "Medium"
+    ],
+    "passed": true
+  },
+  {
+    "scenario": "TCP pending threshold 20",
+    "expected": [
+      "High"
+    ],
+    "observed": [
+      "High"
+    ],
+    "passed": true
+  },
+  {
+    "scenario": "Loopback excluded",
+    "expected": 0,
+    "observed": 0,
+    "passed": true
+  },
+  {
+    "scenario": "Device mode starts paused",
+    "expected": false,
+    "observed": false,
+    "passed": true
+  },
+  {
+    "scenario": "Pinned device finding retains original evidence",
+    "expected": "At test UTC, PID 123 had 20 TCP entries across 1 remote addresses and 20 remote ports, with 20 in SYN_SENT.",
+    "observed": "At test UTC, PID 123 had 20 TCP entries across 1 remote addresses and 20 remote ports, with 20 in SYN_SENT.",
+    "passed": true
+  },
+  {
+    "scenario": "Device report presents structured verification plan",
+    "expected": true,
+    "observed": true,
+    "passed": true
+  },
+  {
+    "scenario": "Local model writes detailed device assessment",
+    "expected": true,
+    "observed": true,
+    "passed": true
+  },
+  {
+    "scenario": "Device report export enabled after review",
+    "expected": false,
+    "observed": false,
+    "passed": true
+  }
+]

@@ -1,0 +1,39 @@
+{
+  "seed": 42,
+  "sklearn": "1.6.1",
+  "train": 1876,
+  "test": 765,
+  "unseen": 140,
+  "scores": [
+    {
+      "model": "Logistic regression",
+      "precision": 0.9627,
+      "recall": 0.7045,
+      "tn": 313,
+      "fp": 12,
+      "fn": 130,
+      "tp": 310,
+      "unseen_recall": 0.4
+    },
+    {
+      "model": "Random forest",
+      "precision": 0.9953,
+      "recall": 0.9727,
+      "tn": 323,
+      "fp": 2,
+      "fn": 12,
+      "tp": 428,
+      "unseen_recall": 0.9357
+    },
+    {
+      "model": "Isolation Forest",
+      "precision": 0.9529,
+      "recall": 0.8273,
+      "tn": 307,
+      "fp": 18,
+      "fn": 76,
+      "tp": 364,
+      "unseen_recall": 0.7929
+    }
+  ]
+}

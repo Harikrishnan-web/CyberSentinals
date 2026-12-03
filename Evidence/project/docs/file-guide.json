@@ -1,0 +1,65 @@
+{
+  "Installation and compatibility": {
+    "Run CyberSentinel.cmd": "Windows entry point. Opens PowerShell in the project folder.",
+    "start.ps1": "Reuses the device\u00e2\u20ac\u2122s Python environment and checks the dependency marker.",
+    "requirements.txt": "Pins the dashboard and training libraries."
+  },
+  "Local AI installation": {
+    "setup_llm.py": "Verifies and installs the CPU inference engine and quantized Qwen weights.",
+    ".runtime/": "Machine-local Python, packages, engine, weights and install marker. Git ignores this directory.",
+    "__pycache__/": "Disposable Python bytecode cache, rebuilt automatically."
+  },
+  "Application code": {
+    "app.py": "Renders review, evaluation, timed replay and the optional device monitor.",
+    "device.py": "Reads Windows TCP metadata and ranks per-process review findings.",
+    "pipeline.py": "Validates authentication events and scores benchmark flows."
+  },
+  "Report generation": {
+    "analyst.py": "Builds the local model prompt and constrains generated interpretations.",
+    "reports.py": "Organizes evidence, assessment, verification, escalation and analyst disposition.",
+    "prompts/analyst.txt": "System instruction supplied to Qwen for every assisted draft."
+  },
+  "Data and provenance": {
+    "data/traffic.csv": "Compact labeled KDD connection rows with fixed train and test splits.",
+    "data/auth.jsonl": "Synthetic timestamped failures, successes and password resets.",
+    "data/SOURCE.md": "Dataset authors, licensing, selected features and transformations."
+  },
+  "Model lifecycle": {
+    "prepare.py": "Downloads the verified archive and reconstructs the compact sample.",
+    "train.py": "Fits the three detectors and measures held-out performance.",
+    "models/detectors.joblib": "Compressed fitted estimators loaded by the dashboard."
+  },
+  "Research and prompts": {
+    "prompts/research.md": "Primary-source notes on detection, threat behavior and limitations.",
+    "prompts/library.md": "Research questions, model configuration and verification prompts.",
+    "prompts/notebooklm-notes.md": "Local notes from the Google notebook, with citations and reviewer correction."
+  },
+  "Evaluation artifacts": {
+    "verify.py": "Executes model, log, interface, review and device-rule checks.",
+    "results/scenarios.json": "Expected and observed outcomes for each executed check.",
+    "results/metrics.json": "Confusion counts, precision, recall and held-out-family results."
+  },
+  "Report evidence": {
+    "results/unconstrained-draft.json": "Preserved failed model output for comparison.",
+    "results/live-draft.json": "Measured response produced by the constrained local model.",
+    "results/draft-review.md": "Explains the failure, correction and remaining limitations."
+  },
+  "Submission materials": {
+    "Project_06_CyberSentinel.docx": "Original assignment and marking scheme.",
+    "docs/CyberSentinel.docx": "Project guide, results, controls and operating instructions.",
+    "docs/CyberSentinel.pptx": "Presentation, walkthrough and repository reference."
+  },
+  "Rebuilding the documents": {
+    "docs/build_submission.py": "Regenerates the guide, diagram and slides from project results.",
+    "docs/file-guide.json": "Repository file descriptions used for the presentation and guide.",
+    "docs/architecture.png": "Diagram of the sample-data processing paths."
+  },
+  "Repository orientation": {
+    "README.md": "Launcher instructions, modes, demo and submission map.",
+    ".gitignore / .gitattributes": "Exclude device-local products and specify Git file handling.",
+    ".git/": "Local Git history, branch references, index and remote configuration."
+  },
+  "Recorded walkthrough": {
+    "docs/CyberSentinel-demo.mp4": "Screen recording of replay, local AI drafting, reviewed export, model comparison and device monitoring."
+  }
+}
