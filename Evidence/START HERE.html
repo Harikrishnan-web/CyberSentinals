@@ -1,1 +1,160 @@
-<meta charset=utf-8><meta name=viewport content='width=device-width, initial-scale=1'><title>CyberSentinel assessment evidence</title><style>body{font:18px/1.55 system-ui;max-width:860px;margin:3rem auto;padding:0 20px;color:#18363b}h2{font-size:1.25em;border-top:1px solid #cad9da;padding-top:1rem}a{color:#105e69}small{font-weight:normal}</style><h1>CyberSentinel assessment evidence</h1><p>Open the evidence for each assessment area. Marks are the weights in the original brief.</p><h2>Problem definition and research <small>(10 marks)</small></h2><ul><li><a href="Research%20report.md">Research report</a></li><li><a href="project/prompts/notebooklm-notes.md">NotebookLM notes and citations</a></li></ul><h2>Data and knowledge base preparation <small>(10 marks)</small></h2><ul><li><a href="project/data/traffic.csv">Labeled dataset</a></li><li><a href="project/data/auth.jsonl">Synthetic system logs</a></li><li><a href="project/data/SOURCE.md">Provenance, transformations and license</a></li><li><a href="project/prepare.py">Rebuild dataset</a></li></ul><h2>Technical implementation and integration <small>(25 marks)</small></h2><ul><li><a href="project/Run%20CyberSentinel.cmd">Windows prototype launcher</a></li><li><a href="project/app.py">Dashboard</a></li><li><a href="project/pipeline.py">Log pipeline</a></li><li><a href="project/device.py">Device monitor</a></li><li><a href="evidence_api.py">Read-only evidence API</a></li><li><a href="assessment.sqlite">SQLite evidence database</a></li></ul><h2>AI component quality <small>(15 marks)</small></h2><ul><li><a href="project/prompts/library.md">Prompt library</a></li><li><a href="project/prompts/analyst.txt">Analyst system prompt</a></li><li><a href="project/analyst.py">Local LLM assistant</a></li><li><a href="project/models/detectors.joblib">Trained models</a></li><li><a href="project/train.py">Training and configuration</a></li><li><a href="project/results/metrics.json">Measured comparison</a></li><li><a href="project/results/live-draft.json">Generated report example</a></li></ul><h2>Testing and evaluation <small>(15 marks)</small></h2><ul><li><a href="Test%20answer%20key.md">Test scenarios with expected and observed answers</a></li><li><a href="project/results/scenarios.json">Machine-readable results</a></li><li><a href="project/verify.py">Executable checks</a></li></ul><h2>Architecture and documentation <small>(10 marks)</small></h2><ul><li><a href="project/docs/architecture.png">Architecture diagram</a></li><li><a href="project/README.md">Project README</a></li><li><a href="project/docs/CyberSentinel.docx">Full project report</a></li><li><a href="project/docs/file-guide.json">File reference</a></li></ul><h2>Presentation and live demo <small>(10 marks)</small></h2><ul><li><a href="project/docs/CyberSentinel.pptx">Presentation</a></li><li><a href="project/docs/CyberSentinel-demo.mp4">Recorded demo</a></li><li><a href="project/README.md">Live demo steps</a></li></ul><h2>Responsible AI, verification and limitations <small>(5 marks)</small></h2><ul><li><a href="Verification%20and%20limitations.md">Verification and limitations report</a></li><li><a href="project/results/unconstrained-draft.json">Rejected LLM draft</a></li><li><a href="project/results/draft-review.md">Reviewed generation workflow</a></li></ul><p>For the live demonstration, open the project subfolder in File Explorer and double-click Run CyberSentinel.cmd. A fresh Windows installation needs internet for the first setup. For the separate assessment API, run Python 3 with evidence_api.py from the Evidence folder and open http://127.0.0.1:8765/models or /scenarios. The database serves a snapshot of submitted evaluation evidence. The dashboard uses its bundled models and data files directly.</p><a href="project/Project_06_CyberSentinel.docx">Original assignment</a>
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>CyberSentinel | Demo and evidence guide</title><link rel='stylesheet' href='./evidence.css'></head><body><main><nav>CyberSentinel / Project submission</nav><h1 id="cybersentinel-demo-and-evidence-guide">CyberSentinel demo and evidence guide</h1>
+<p>Two student accounts each have eight failed sign-ins. Which one should a campus analyst review first? Start with that question, then use the files below to show how the dashboard reaches its decision.</p>
+<p><a href="#run-the-demo">Run the demo</a> · <a href="#trace-the-data">Trace the data</a> · <a href="#find-the-files">Find the files</a> · <a href="#assessment-evidence">Assessment evidence</a></p>
+<h2 id="run-the-demo">Run the demo</h2>
+<p>On your own PC, go up one folder from <strong>Evidence</strong> to <strong>CyberSentinals</strong>. Double-click <strong>Run CyberSentinel.cmd</strong> beside the existing <strong>.runtime</strong> folder. Keep the terminal open and open the URL it prints. If you received only the Evidence folder, the same launcher is inside <strong>project</strong>. Allow time for first-time setup on that copy.</p>
+<table>
+<thead>
+<tr>
+<th>In the dashboard</th>
+<th>What to show and say</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Live replay → Sign-in events → Start replay</strong></td>
+<td>Start with an empty feed. Watch the fifth failure for one account trigger a review. Explain that these are saved events arriving one per second.</td>
+</tr>
+<tr>
+<td><strong>Alert review → Authentication</strong></td>
+<td>Compare <strong>student-b</strong> and <strong>student-a</strong>. Both have eight failures. Only student-a has a recent password reset in the sample, so student-b is reviewed first. A failed sign-in alone cannot tell us who entered the password.</td>
+</tr>
+<tr>
+<td><strong>student-b → Generate with local AI</strong></td>
+<td>Compare the draft with the displayed timestamps and count. Read the alternative explanation, enter your disposition, confirm review, then download the report. <a href="Example%20incident.html">Read the saved example</a>.</td>
+</tr>
+<tr>
+<td><strong>Model evaluation</strong></td>
+<td>Show how the three detectors performed on the same 765 held-out flows. The random forest caught 428 of 440 malicious flows and raised two false alarms. These figures belong to the historical dataset.</td>
+</tr>
+<tr>
+<td><strong>Real-time device mode → Monitor this device</strong></td>
+<td>Show the current Windows TCP counts. If a finding appears, select it to freeze the evidence before drafting. A quiet device can show zero findings. Turn monitoring off when finished.</td>
+</tr>
+</tbody>
+</table>
+<p>For a presentation, open the <a href="project/docs/CyberSentinel.pptx">slide deck</a>, switch to the dashboard for the steps above, and keep the <a href="project/docs/CyberSentinel-demo.mp4">recorded walkthrough</a> handy. The replay gives a repeatable example even when the device monitor has no findings.</p>
+<h2 id="trace-the-data">Trace the data</h2>
+<table>
+<thead>
+<tr>
+<th>Question from the audience</th>
+<th>File to open</th>
+<th>What to look for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Why did the sign-in alerts get different priorities?</td>
+<td><a href="Sign-in%20observations.html">Authentication observations</a></td>
+<td>Read the reset and failures in time order. Compare the two accounts before looking at the analyst draft.</td>
+</tr>
+<tr>
+<td>What did the network models learn from?</td>
+<td><a href="project/data/SOURCE.html">Traffic data provenance</a> and <a href="project/data/traffic.csv">labeled CSV</a></td>
+<td>Each row describes a connection. The family is the known answer. The split column records whether the row was used for training or testing.</td>
+</tr>
+<tr>
+<td>How do we know the dashboard worked?</td>
+<td><a href="Test%20answer%20key.html">Test answer key</a></td>
+<td>Pick a scenario, predict its result and compare it with the observed value.</td>
+</tr>
+<tr>
+<td>Why does a person review the AI draft?</td>
+<td><a href="project/results/draft-review.html">Draft verification</a></td>
+<td>The unrestricted model claimed a reset for student-b. Check that claim against the original events and the corrected example.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="find-the-files">Find the files</h2>
+<p>Inside <strong>Evidence</strong>, open <strong>START HERE.html</strong> for this guide. The <strong>project</strong> subfolder is a submission snapshot. Make future code changes in the main repository and refresh the snapshot before resubmitting.</p>
+<table>
+<thead>
+<tr>
+<th>Inside the snapshot</th>
+<th>What you use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>project/</strong></td>
+<td>Launcher, dashboard and Python code for detection, training, monitoring and report generation.</td>
+</tr>
+<tr>
+<td><strong>project/data/</strong> and <strong>project/models/</strong></td>
+<td>Inputs for the demo and the three saved detectors. The launcher loads the bundled models automatically.</td>
+</tr>
+<tr>
+<td><strong>project/prompts/</strong> and <strong>project/results/</strong></td>
+<td>Research sources, NotebookLM notes, model settings, measured scores and examples of AI output.</td>
+</tr>
+<tr>
+<td><strong>project/docs/</strong></td>
+<td>Word guide, architecture diagram, slides, recorded demo and file-by-file reference.</td>
+</tr>
+<tr>
+<td><strong>Evidence/assessment.sqlite</strong> and <strong>Evidence/evidence_api.py</strong></td>
+<td>Optional examiner tools for querying submitted model scores and scenario results. The dashboard runs independently of this evidence database.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="assessment-evidence">Assessment evidence</h2>
+<p>Use these links when an assessor asks to inspect a particular deliverable. The marks are the weights assigned in the <a href="project/Project_06_CyberSentinel.docx">original brief</a>.</p>
+<h2 id="problem-definition-and-research-10-marks">Problem definition and research (10 marks)</h2>
+<ul>
+<li><a href="Research%20report.html">Research report</a></li>
+<li><a href="project/prompts/notebooklm-notes.html">NotebookLM notes and citations</a></li>
+</ul>
+<h2 id="data-and-knowledge-base-preparation-10-marks">Data and knowledge base preparation (10 marks)</h2>
+<ul>
+<li><a href="project/data/traffic.csv">Labeled dataset</a></li>
+<li><a href="project/data/auth.jsonl">Synthetic system logs</a></li>
+<li><a href="project/data/SOURCE.html">Provenance, transformations and license</a></li>
+<li><a href="project/prepare.py">Rebuild dataset</a></li>
+</ul>
+<h2 id="technical-implementation-and-integration-25-marks">Technical implementation and integration (25 marks)</h2>
+<ul>
+<li><a href="project/Run%20CyberSentinel.cmd">Windows prototype launcher</a></li>
+<li><a href="project/app.py">Dashboard</a></li>
+<li><a href="project/pipeline.py">Log pipeline</a></li>
+<li><a href="project/device.py">Device monitor</a></li>
+<li><a href="evidence_api.py">Read-only evidence API</a></li>
+<li><a href="assessment.sqlite">SQLite evidence database</a></li>
+</ul>
+<h2 id="ai-component-quality-15-marks">AI component quality (15 marks)</h2>
+<ul>
+<li><a href="project/prompts/library.html">Prompt library</a></li>
+<li><a href="project/prompts/analyst.txt">Analyst system prompt</a></li>
+<li><a href="project/analyst.py">Local LLM assistant</a></li>
+<li><a href="project/models/detectors.joblib">Trained models</a></li>
+<li><a href="project/train.py">Training and configuration</a></li>
+<li><a href="project/results/metrics.json">Measured comparison</a></li>
+<li><a href="project/results/live-draft.json">Generated report example</a></li>
+</ul>
+<h2 id="testing-and-evaluation-15-marks">Testing and evaluation (15 marks)</h2>
+<ul>
+<li><a href="Test%20answer%20key.html">Test scenarios with expected and observed answers</a></li>
+<li><a href="project/results/scenarios.json">Machine-readable results</a></li>
+<li><a href="project/verify.py">Executable checks</a></li>
+</ul>
+<h2 id="architecture-and-documentation-10-marks">Architecture and documentation (10 marks)</h2>
+<ul>
+<li><a href="project/docs/architecture.png">Architecture diagram</a></li>
+<li><a href="project/README.html">Project README</a></li>
+<li><a href="project/docs/CyberSentinel.docx">Full project report</a></li>
+<li><a href="project/docs/file-guide.json">File reference</a></li>
+</ul>
+<h2 id="presentation-and-live-demo-10-marks">Presentation and live demo (10 marks)</h2>
+<ul>
+<li><a href="project/docs/CyberSentinel.pptx">Presentation</a></li>
+<li><a href="project/docs/CyberSentinel-demo.mp4">Recorded demo</a></li>
+<li><a href="project/README.html">Live demo steps</a></li>
+</ul>
+<h2 id="responsible-ai-verification-and-limitations-5-marks">Responsible AI, verification and limitations (5 marks)</h2>
+<ul>
+<li><a href="Verification%20and%20limitations.html">Verification and limitations report</a></li>
+<li><a href="project/results/unconstrained-draft.json">Rejected LLM draft</a></li>
+<li><a href="project/results/draft-review.html">Reviewed generation workflow</a></li>
+</ul>
+<p>To inspect the evidence API, run Python 3 with <strong>evidence_api.py</strong> from the Evidence folder. Visit <strong><a href="http://127.0.0.1:8765/models">http://127.0.0.1:8765/models</a></strong> or <strong>/scenarios</strong>.</p>
+</main></body></html>

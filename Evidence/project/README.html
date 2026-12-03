@@ -1,0 +1,93 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>CyberSentinel | README</title><link rel='stylesheet' href='../evidence.css'></head><body><main><nav><a href='../START%20HERE.html'>Back to the project guide</a></nav><h1 id="cybersentinel">CyberSentinel</h1>
+<p>Investigate two fictional accounts with eight failed sign-ins each. One recently reset its password. Compare their priority, inspect the timestamps and export a reviewed incident summary. A second feed scores KDD connections with three trained detectors.</p>
+<h2 id="run-on-windows">Run on Windows</h2>
+<p>Double-click <strong>Run CyberSentinel.cmd</strong>. First launch on a new machine needs internet for Python, dependencies, and the 491 MB Qwen model. Later launches use the local installation. The terminal prints the local browser address. Press Ctrl+C to stop.</p>
+<p>With your own Python 3.12, run these commands from the project root instead:</p>
+<pre><code class="language-powershell">py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1
+</code></pre>
+<h2 id="one-minute-live-demo">One-minute live demo</h2>
+<ol>
+<li>Filter to Authentication. Open student-b, then student-a. Both have eight failures. Only student-a has a reset within ten minutes. The reset lowers review priority and still warrants checking.</li>
+<li>Read the evidence. Edit the incident draft, confirm review, and download the Markdown report.</li>
+<li>Select Network. Records show which detectors voted. The UI scores three test flows per family at startup. Open Model evaluation for measured results across the full holdout.</li>
+<li>Click <strong>Generate with local AI</strong> on Windows x64 with AVX2. Qwen2.5 0.5B Instruct runs on the CPU using llama.cpp. The launcher downloads the verified 491 MB model once into the ignored local runtime. The model chooses among evidence-specific assessment and verification options under a grammar constraint, and the application includes the observed evidence verbatim. Other platforms can use the offline draft. To prepare the model manually, run python setup_llm.py.</li>
+</ol>
+<h2 id="simulated-live-replay">Simulated live replay</h2>
+<p>Open <strong>Live replay</strong>, choose a source, and click <strong>Start replay</strong>. The dashboard processes one saved record per second and updates the visible alerts. With <strong>Sign-in events</strong>, watch the first alert appear when the fifth failure for an account arrives. Switch to <strong>Network connections</strong> and start a separate replay to score samples as they arrive. <strong>Reset replay</strong> clears the selected source.</p>
+<h2 id="architecture">Architecture</h2>
+<pre class="mermaid">flowchart TD
+    dataset[Bundled KDD traffic] --> split[Fixed training and test splits]
+    split --> train[Fit three detectors]
+    train --> models[Compressed models]
+    models --> score[Score test flows]
+    logs[Synthetic sign-in logs] --> parse[Validate and group by account]
+    parse --> rule[Two-minute failure window and reset context]
+    score --> queue[Severity-ranked dashboard]
+    rule --> queue
+    queue --> summary[Offline draft or local Qwen model]
+    summary --> review[Analyst edits and verifies]
+    review --> export[Download incident report]
+</pre>
+<h2 id="reproduce-the-submission">Reproduce the submission</h2>
+<p>From the repo root, use the Python interpreter that runs the dashboard. With the double-click launcher this is <code>.runtime\tools\python.exe</code>.</p>
+<pre><code class="language-text">python train.py
+python verify.py
+</code></pre>
+<p>Training writes models/detectors.joblib and results/metrics.json. Verification writes results/scenarios.json with numbered-by-order expected and observed outcomes. Optional: python prepare.py reconstructs the bundled data from a checksum-verified public download. A local gzip path can also be passed. Model loading uses the bundled artifact; only load trusted joblib files.</p>
+<h2 id="submission-map">Submission map</h2>
+<table>
+<thead>
+<tr>
+<th>Deliverable</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original assignment</td>
+<td>Project_06_CyberSentinel.docx</td>
+</tr>
+<tr>
+<td>Project guide, research, coverage, evaluation and limitations</td>
+<td>docs/CyberSentinel.docx</td>
+</tr>
+<tr>
+<td>Slides and presenter walkthrough</td>
+<td>docs/CyberSentinel.pptx and the live-demo steps above</td>
+</tr>
+<tr>
+<td>Dataset, provenance, log samples</td>
+<td>data/</td>
+</tr>
+<tr>
+<td>Data preparation, training, trained models</td>
+<td>prepare.py, train.py, models/</td>
+</tr>
+<tr>
+<td>Log parsing, inference, analyst and dashboard</td>
+<td>pipeline.py, analyst.py, app.py</td>
+</tr>
+<tr>
+<td>Prompt library, research sources and study question</td>
+<td>prompts/</td>
+</tr>
+<tr>
+<td>Scenarios, answer key, comparison</td>
+<td>verify.py, results/</td>
+</tr>
+<tr>
+<td>Architecture diagram</td>
+<td>diagram above</td>
+</tr>
+</tbody>
+</table>
+<p>The project keeps the exact reduced dataset, model weights for all three detectors, and measured results in Git. The Windows launcher recreates the local Python environment and large inference weights from pinned downloads. They stay in the ignored .runtime folder on this machine. No credentials are required for the bundled demo.</p>
+<h2 id="monitor-the-current-windows-device">Monitor the current Windows device</h2>
+<p>Pull the update and restart the launcher. Keep the existing ignored .runtime folder. This release adds no runtime packages or weights. In the sidebar switch on <strong>Real-time device mode</strong>, then <strong>Monitor this device</strong>. Stop the monitor with the same toggle. Sampling takes place on the computer running Streamlit.</p>
+<p>Every five seconds Windows netstat supplies a TCP snapshot. The monitor groups connections by PID and counts remote addresses, ports and pending connections. Eight SYN_SENT sockets or twelve remote ports trigger Medium priority. Twenty pending sockets, or both Medium conditions, trigger High. Select a finding to freeze the evidence for a detailed report. Review the process in Task Manager and compare later observations before escalating. A quiet sample may have no findings. These rules lack labeled live validation and can miss activity between polls.</p>
+<p><strong>Report workflow.</strong> Filter the sample queue by source and priority, or select a ranked device finding. Generate with local AI, review the evidence and assessment, edit the disposition, acknowledge review, then download Markdown. The seven sections cover overview, observations, interpretation, alternatives, verification, escalation and disposition. Structured sections preserve evidence; the model uses constrained decoding for its assessment. Local device samples stay in session memory unless the analyst downloads a report. The repository evidence files use sample data.</p>
+<p>For the purpose of every project file, see docs/file-guide.json, the Word reference, or the slide appendix.</p>
+<p>Watch the recorded dashboard walkthrough in <a href="docs/CyberSentinel-demo.mp4">docs/CyberSentinel-demo.mp4</a>.</p>
+</main></body></html>
