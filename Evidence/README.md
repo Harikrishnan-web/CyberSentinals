@@ -29,6 +29,9 @@ For a presentation, open the [slide deck](project/docs/CyberSentinel.pptx), swit
 
 ## Find the files
 
+For a file-by-file explanation of the submission snapshot and the evidence folder, open the [File and folder guide](File%20and%20folder%20guide.html). A Markdown copy is available as [File and folder guide.md](File%20and%20folder%20guide.md).
+
+
 Inside **Evidence**, open **START HERE.html** for this guide. The **project** subfolder is a submission snapshot. Make future code changes in the main repository and refresh the snapshot before resubmitting.
 
 | Inside the snapshot | What you use it for |
@@ -101,3 +104,4 @@ Use these links when an assessor asks to inspect a particular deliverable. The m
 
 
 To inspect the evidence API, run Python 3 with **evidence_api.py** from the Evidence folder. Visit **http://127.0.0.1:8765/models** or **/scenarios**.
+
