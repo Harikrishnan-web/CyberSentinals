@@ -4,6 +4,7 @@ import joblib
 import pandas as pd
 import streamlit as st
 import subprocess
+from reports import word_report
 from analyst import generate, offline
 from pipeline import log_alerts, network_alerts
 from prepare import ROOT
@@ -43,8 +44,8 @@ def review_alert(alert):
     import hashlib
     revision = hashlib.sha256(draft.encode()).hexdigest()[:16]
     reviewed = st.checkbox("I reviewed this draft against the evidence",key=f"review-{key}-{revision}")
-    report = f"# Incident review: {key}\n\nDraft source: {mode}\n\n{draft}\n"
-    st.download_button("Download reviewed report",report,file_name=key+".md",disabled=not reviewed or not draft.strip())
+    report = word_report(key, mode, draft)
+    st.download_button("Download reviewed report",report,file_name=key+".docx",mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",disabled=not reviewed or not draft.strip())
 
 from device import snapshot
 import hashlib
@@ -52,7 +53,7 @@ import hashlib
 device_mode = st.sidebar.toggle("Real-time device mode")
 if device_mode:
     st.header("Device network activity")
-    st.caption("Local Windows TCP metadata sampled every five seconds. Select a finding to freeze its evidence for review.")
+    st.caption("Local TCP metadata sampled every five seconds. Select a finding to freeze its evidence for review.")
     running = st.toggle("Monitor this device")
 
     @st.fragment(run_every=5 if running else None)

@@ -1,5 +1,7 @@
 """Executable answer key, including real-model holdout checks and UI review."""
 import json
+import os
+import shutil
 from datetime import datetime, timedelta, timezone
 import joblib
 import pandas as pd
@@ -7,6 +9,11 @@ from streamlit.testing.v1 import AppTest
 from analyst import offline
 from pipeline import log_alerts
 from prepare import ROOT, FIELDS
+
+def local_ai_available():
+    engine = ROOT / ".runtime/llm/llama-cli.exe" if os.name == "nt" else shutil.which("llama-cli")
+    return bool(engine and os.path.isfile(engine) and (ROOT / ".runtime/llm/qwen.gguf").is_file())
+
 
 def events(count, kind="failure", spacing=1):
     start = datetime(2026,1,1,tzinfo=timezone.utc)
@@ -46,7 +53,7 @@ def main():
     check("Reviewed report available", False, ui.get("download_button")[0].proto.disabled)
     ui.radio[0].set_value("Network").run()
     check("Network evidence available", True, ui.selectbox[0].value["id"].startswith("flow-"))
-    if (ROOT/".runtime/llm/qwen.gguf").is_file():
+    if local_ai_available():
         ui.radio[0].set_value("Authentication").run()
         ui.button[0].click().run(timeout=120)
         check("Live CPU model drafts using current evidence", True,
@@ -66,7 +73,7 @@ def main():
         next(b for b in ui.button if b.label.startswith("Review High")).click().run()
         check("Pinned device finding retains original evidence", sample[1][0]["evidence"], ui.session_state["device_report"]["evidence"])
         check("Device report presents structured verification plan", True, "## Verification plan" in ui.text_area[0].value)
-        if (ROOT/".runtime/llm/qwen.gguf").is_file():
+        if local_ai_available():
             next(b for b in ui.button if b.label=="Generate with local AI").click().run(timeout=120)
             check("Local model writes detailed device assessment", True,
                   "Qwen2.5" in ui.session_state["mode_"+ui.session_state["device_report"]["review_key"]] and

@@ -1,4 +1,6 @@
 import json
+import os
+import shutil
 from prepare import ROOT
 from reports import GUIDANCE, detailed
 
@@ -16,10 +18,10 @@ def offline(alert):
 def generate(alert):
     """Generate a reviewed interpretation with the pinned Windows CPU model."""
     import subprocess
-    engine = ROOT/".runtime/llm/llama-cli.exe"
+    engine = str(ROOT/".runtime/llm/llama-cli.exe") if os.name == "nt" else shutil.which("llama-cli")
     weights = ROOT/".runtime/llm/qwen.gguf"
-    if not (engine.is_file() and weights.is_file()):
-        raise FileNotFoundError("Run setup_llm.py to install the local Windows CPU model.")
+    if not (engine and os.path.isfile(engine) and weights.is_file()):
+        raise FileNotFoundError("Run setup_llm.py for model setup. On macOS or Linux, also install llama-cli b5046 on PATH.")
     prompt = "<|im_start|>system\n"+PROMPT+"<|im_end|>\n<|im_start|>user\n"+json.dumps({**alert, "analyst_guidance": NOTES[alert["context"]]})+"<|im_end|>\n<|im_start|>assistant\n"
     alternatives = {
         "device": "TCP metadata warrants process-level review. Verify the executable and compare successive samples before assigning a technique.",

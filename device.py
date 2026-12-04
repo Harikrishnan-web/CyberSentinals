@@ -31,14 +31,26 @@ def summarize(text, timestamp):
         rows.append(dict(PID=pid, Connections=len(sockets), Peers=peers, Ports=ports, Pending=pending))
         if pending >= 8 or ports >= 12:
             high = pending >= 20 or (ports >= 12 and pending >= 8)
-            alerts.append(dict(id="pid-"+pid, source="Windows TCP", context="device",
+            alerts.append(dict(id="pid-"+pid, source="Windows TCP" if os.name == "nt" else "Local TCP", context="device",
                 severity="High" if high else "Medium", candidate="Undetermined",
                 evidence=f"At {timestamp}, PID {pid} had {len(sockets)} TCP entries across {peers} remote addresses and {ports} remote ports, with {pending} in SYN_SENT."))
     return sorted(rows,key=lambda r:-r["Connections"]), sorted(alerts,key=lambda a:a["severity"]!="High"), total
 
 def snapshot():
     if os.name != "nt":
-        raise OSError("Device monitoring requires Windows.")
+        try:
+            import psutil
+            sockets = psutil.net_connections(kind="tcp")
+        except ImportError as exc:
+            raise OSError("Install the project requirements to enable the local TCP monitor.") from exc
+        except psutil.AccessDenied as exc:
+            raise OSError("This operating system restricts access to the local TCP table.") from exc
+        lines = [
+            f"TCP local {entry.raddr.ip}:{entry.raddr.port} {entry.status} {entry.pid}"
+            for entry in sockets if entry.raddr and entry.pid is not None
+        ]
+        stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        return stamp, summarize("\n".join(lines), stamp)
     program = Path(os.environ["SystemRoot"])/"System32/netstat.exe"
     proc = subprocess.run([str(program), "-ano"],capture_output=True,
         timeout=8,check=True,encoding="ascii",errors="replace",creationflags=subprocess.CREATE_NO_WINDOW)

@@ -1,5 +1,6 @@
 """Fetch pinned CPU inference files into the ignored local runtime (Windows x64 AVX2)."""
 import hashlib
+import os
 from pathlib import Path
 import shutil
 import tempfile
@@ -21,12 +22,13 @@ def fetch(url, path, digest):
 def main():
     BASE.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=BASE) as tmp:
-        archive = Path(tmp)/"engine.zip"
-        fetch(ENGINE,archive,"5d534b910f803fd5d4e137edcd58ebeb225a6b6d046ab6b3813d2c0d0ee8dcaf")
-        with ZipFile(archive) as z:
-            for name in z.namelist():
-                if name=="llama-cli.exe" or (Path(name).name==name and name.endswith(".dll")):
-                    z.extract(name,BASE)
+        if os.name == "nt":
+            archive = Path(tmp)/"engine.zip"
+            fetch(ENGINE,archive,"5d534b910f803fd5d4e137edcd58ebeb225a6b6d046ab6b3813d2c0d0ee8dcaf")
+            with ZipFile(archive) as z:
+                for name in z.namelist():
+                    if name=="llama-cli.exe" or (Path(name).name==name and name.endswith(".dll")):
+                        z.extract(name,BASE)
         weights = Path(tmp)/"qwen.gguf"
         fetch(WEIGHTS,weights,"74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db")
         weights.replace(BASE/"qwen.gguf")

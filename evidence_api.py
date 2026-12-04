@@ -5,7 +5,7 @@ from contextlib import closing
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-DATABASE = Path(__file__).with_name("assessment.sqlite").resolve().as_uri() + "?mode=ro"
+DATABASE = (Path(__file__).resolve().parent / "results" / "assessment.sqlite").as_uri() + "?mode=ro"
 QUERIES = {"/models": "SELECT * FROM models ORDER BY model", "/scenarios": "SELECT * FROM scenarios ORDER BY scenario"}
 
 class Handler(BaseHTTPRequestHandler):
