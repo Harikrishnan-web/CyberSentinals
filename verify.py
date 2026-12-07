@@ -1,7 +1,6 @@
 """Executable answer key, including real-model holdout checks and UI review."""
 import json
-import os
-import shutil
+from setup_llm import BASE, engine_path
 from datetime import datetime, timedelta, timezone
 import joblib
 import pandas as pd
@@ -11,8 +10,7 @@ from pipeline import log_alerts
 from prepare import ROOT, FIELDS
 
 def local_ai_available():
-    engine = ROOT / ".runtime/llm/llama-cli.exe" if os.name == "nt" else shutil.which("llama-cli")
-    return bool(engine and os.path.isfile(engine) and (ROOT / ".runtime/llm/qwen.gguf").is_file())
+    return bool(engine_path() and (BASE / "qwen.gguf").is_file())
 
 
 def events(count, kind="failure", spacing=1):

@@ -1,6 +1,5 @@
 import json
-import os
-import shutil
+from setup_llm import BASE, engine_path, engine_env
 from prepare import ROOT
 from reports import GUIDANCE, detailed
 
@@ -16,12 +15,12 @@ def offline(alert):
     return detailed(alert, NOTES[alert["context"]])
 
 def generate(alert):
-    """Generate a reviewed interpretation with the pinned Windows CPU model."""
+    """Generate a reviewed interpretation with the local CPU model."""
     import subprocess
-    engine = str(ROOT/".runtime/llm/llama-cli.exe") if os.name == "nt" else shutil.which("llama-cli")
-    weights = ROOT/".runtime/llm/qwen.gguf"
-    if not (engine and os.path.isfile(engine) and weights.is_file()):
-        raise FileNotFoundError("Run setup_llm.py for model setup. On macOS or Linux, also install llama-cli b5046 on PATH.")
+    engine = engine_path()
+    weights = BASE / "qwen.gguf"
+    if not (engine and weights.is_file()):
+        raise FileNotFoundError("Run setup_llm.py with the project Python interpreter to prepare local AI.")
     prompt = "<|im_start|>system\n"+PROMPT+"<|im_end|>\n<|im_start|>user\n"+json.dumps({**alert, "analyst_guidance": NOTES[alert["context"]]})+"<|im_end|>\n<|im_start|>assistant\n"
     alternatives = {
         "device": "TCP metadata warrants process-level review. Verify the executable and compare successive samples before assigning a technique.",
@@ -40,7 +39,7 @@ def generate(alert):
     grammar = "root ::= " + " | ".join(json.dumps(option) for option in allowed)
     result = subprocess.run([str(engine), "-m", str(weights), "--grammar", grammar, "--no-conversation", "--no-display-prompt",
         "--simple-io", "-t", "4", "-c", "1024", "-n", "256", "--temp", "0",
-        "-s", "42", "-p", prompt], stdin=subprocess.DEVNULL, capture_output=True, encoding="utf8",
+        "-s", "42", "-p", prompt], env=engine_env(engine), stdin=subprocess.DEVNULL, capture_output=True, encoding="utf8",
         errors="replace", timeout=120, check=True)
     answer = result.stdout.replace("[end of text]", "").strip()
     if not answer:

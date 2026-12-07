@@ -41,9 +41,9 @@ if (!(Test-Path $marker) -or (Get-Content $marker -Raw).Trim() -ne $requirements
     if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed. Run again to retry.' }
     Set-Content $marker $requirementsHash
 }
-if (!(Test-Path '.runtime/llm/qwen.gguf') -or !(Test-Path '.runtime/llm/llama-cli.exe')) {
-    & $interpreter setup_llm.py
-    if ($LASTEXITCODE -ne 0) { Write-Warning 'AI download incomplete. The offline dashboard is available.' }
+& $interpreter setup_llm.py
+if ($LASTEXITCODE -ne 0) {
+    Write-Warning 'Local AI setup did not finish. See the reason above. Run the launcher again to retry. The dashboard supports offline drafts.'
 }
 Write-Host "Sign in as harikrishnan200665@gmail.com"
 $failures = 0
