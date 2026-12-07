@@ -1,4 +1,5 @@
 import json
+import os
 import time
 import joblib
 import pandas as pd
@@ -10,8 +11,31 @@ from pipeline import log_alerts, network_alerts
 from prepare import ROOT
 
 st.set_page_config(page_title="CyberSentinel", layout="wide")
-st.title("CyberSentinel")
-st.caption("University security operations · local demonstration")
+st.markdown("""
+<style>
+[data-testid="stMainBlockContainer"] {max-width:92rem;padding-top:3.6rem}
+.cs-banner {position:relative;overflow:hidden;background:#142935;color:#f5fbfb;
+border:1px solid #35515a;border-radius:16px;padding:1.65rem 2rem;margin-bottom:.65rem}
+.cs-banner::after {content:"";position:absolute;inset:0 0 0 56%;pointer-events:none;
+background:repeating-radial-gradient(circle at 89% 115%,transparent 0 19px,#6adbc63d 20px 21px,transparent 22px 40px),
+linear-gradient(108deg,transparent,#245255);mask-image:linear-gradient(90deg,transparent,#000 40%)}
+.cs-banner h1 {position:relative;z-index:1;color:#f5fbfb;letter-spacing:-.045em;padding:0;font-size:clamp(2rem,4vw,3rem)}
+.cs-banner p {position:relative;z-index:1;margin:.3rem 0 0;color:#b9d7d7}
+[data-testid="stMetric"] {border:1px solid #688b903e;border-top:3px solid #459c91;
+border-radius:10px;padding:.8rem 1rem;background:linear-gradient(125deg,#5eb8aa15,transparent)}
+[data-testid="stMetricValue"] {font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+div[role="tablist"] {gap:.35rem;flex-wrap:wrap;height:auto}
+button[role="tab"] {padding:.35rem 1rem;border-radius:8px 8px 0 0}
+button[role="tab"][aria-selected="true"] {background:#55bfa41c;font-weight:650}
+[data-testid="stSidebar"] {border-right:1px solid #688b903e}
+@media (prefers-reduced-motion:no-preference) {
+.cs-banner::after {animation:cs-arrive .85s ease-out both}
+@keyframes cs-arrive {from {transform:translateX(22px);opacity:0} to {transform:none;opacity:1}}
+}
+@media(max-width:640px){.cs-banner{padding:1.15rem}.cs-banner::after{left:72%}}
+</style><div class="cs-banner"><h1>CyberSentinel</h1><p>Security activity and incident review</p></div>
+""", unsafe_allow_html=True)
+
 @st.cache_resource
 def resources():
     return joblib.load(ROOT/"models/detectors.joblib")
@@ -50,12 +74,43 @@ def review_alert(alert):
 from device import snapshot
 import hashlib
 
+def sign_in_priority(count):
+    if count >= 3:
+        return "High"
+    if count == 2:
+        return "Medium"
+    return "Low" if count else "Clear"
+
+
+if os.environ.get("CYBERSENTINEL_DEMO"):
+    launch = json.loads(os.environ["CYBERSENTINEL_DEMO"])
+    failures = launch["failures"]
+    with st.container(border=True):
+        st.subheader("Account sign-in")
+        st.write("Signed in as · harikrishnan200665@gmail.com")
+        cols = st.columns(3)
+        cols[0].metric("Failed attempts", failures)
+        cols[1].metric("Review priority", sign_in_priority(failures))
+        cols[2].metric("Final sign-in", "Accepted")
+        with st.expander("See sign-in history and severity rules"):
+            st.caption("This launch only · latest 20 attempts · UTC. One failure is Low, two are Medium, and three or more are High. A successful retry keeps the earlier failures visible.")
+            st.dataframe([{"Time (UTC)": e["time"], "Result": "Accepted" if e["accepted"] else "Failed",
+                           "Failures so far": e["failures"], "Priority": sign_in_priority(e["failures"])}
+                          for e in launch["recent"]], hide_index=True)
+
+
 device_mode = st.sidebar.toggle("Real-time device mode")
 if device_mode:
     st.header("Device network activity")
     st.caption("Local TCP metadata sampled every five seconds. Select a finding to freeze its evidence for review.")
     running = st.toggle("Monitor this device")
 
+    if not running:
+        st.info("Monitoring is paused. Turn it on to see which processes on this computer are connecting to remote addresses.")
+        st.session_state.pop("tcp_history", None)
+    with st.expander("How to read the live activity"):
+        st.write("A process is a running program or service. Its PID is the number you can look up in your system process monitor. A pending connection is still waiting for a reply.")
+        st.write("Medium: at least 8 pending connections or 12 different remote ports for one process. High: at least 20 pending connections, or both Medium conditions together. Busy browsers and updates can also cross these thresholds.")
     @st.fragment(run_every=5 if running else None)
     def monitor():
         if st.session_state.pop("open_device_report", False):
@@ -70,11 +125,19 @@ if device_mode:
             cols = st.columns(3)
             for col, label, value in zip(cols, ("TCP entries", "Processes", "Findings"), (total, len(rows), len(findings))):
                 col.metric(label, value)
+            history = st.session_state.setdefault("tcp_history", [])
+            if not history or history[-1]["Sample (UTC)"] != stamp:
+                history.append({"Sample (UTC)": stamp, "Remote connections": total})
+                del history[:-24]
+            if len(history) > 1:
+                st.line_chart(pd.DataFrame(history).set_index("Sample (UTC)"), color="#14877a", height=150)
+            st.caption("Connection count over the latest 24 samples. A rising count means more open connections; check the findings below for a specific process.")
             if rows:
                 with st.expander("Explore activity by process"):
                     chart = pd.DataFrame(rows[:12]).set_index("PID")
                     st.bar_chart(chart[["Connections"]], horizontal=True, color="#14877a")
-                st.dataframe(rows, hide_index=True, use_container_width=True)
+                st.dataframe(pd.DataFrame(rows).rename(columns={"PID": "Process ID", "Peers": "Remote addresses",
+                    "Ports": "Different remote ports", "Pending": "Waiting for reply"}), hide_index=True, use_container_width=True)
             if findings:
                 for item in findings:
                     def pin(finding):
