@@ -5,7 +5,7 @@ import joblib
 import pandas as pd
 import streamlit as st
 import subprocess
-from reports import word_report
+from reports import GUIDANCE, word_report
 from analyst import generate, offline
 from pipeline import log_alerts, network_alerts
 from prepare import ROOT
@@ -33,6 +33,29 @@ button[role="tab"][aria-selected="true"] {background:#55bfa41c;font-weight:650}
 @keyframes cs-arrive {from {transform:translateX(22px);opacity:0} to {transform:none;opacity:1}}
 }
 @media(max-width:640px){.cs-banner{padding:1.15rem}.cs-banner::after{left:72%}}
+
+.cs-sidekick {display:flex;align-items:center;gap:1rem;margin:.45rem 0 .9rem}
+.cs-sidekick strong {display:block;font-size:1.15rem}
+.cs-face {display:inline-flex;align-items:center;justify-content:space-evenly;width:54px;height:39px;
+flex:none;position:relative;background:#163746;border:4px solid #74e4c9;border-radius:15px;
+box-shadow:3px 3px 0 #091923}
+.cs-face::before {content:"";position:absolute;height:9px;width:4px;background:#ffca6b;top:-12px;left:21px}
+.cs-face i {display:block;width:7px;height:10px;border-radius:4px;background:#a3f8e6}
+.st-key-ai_draft button {background:#9cf1d9;color:#102e33;border:2px solid #102e33;border-radius:12px;
+box-shadow:3px 4px 0 #479b88;font-weight:700;padding:.45rem 1rem}
+.st-key-ai_draft button:hover {background:#c3ffeb;color:#102e33;transform:translateY(-1px)}
+.st-key-ai_draft button:active {transform:translate(2px,2px);box-shadow:1px 2px 0 #479b88}
+.st-key-ai_draft button:focus-visible {outline:3px solid #ffc65d;outline-offset:4px}
+@media (prefers-reduced-motion:no-preference) {
+.cs-face {animation:cs-nod 1.1s ease-in-out 2}
+.cs-face i {animation:cs-blink 3s ease-in-out 1}
+.cs-sidekick:hover .cs-face {transform:rotate(-5deg)}
+@keyframes cs-nod {50% {transform:translateY(-4px) rotate(-3deg)}}
+@keyframes cs-blink {0%,40%,50%,100% {transform:scaleY(1)} 45% {transform:scaleY(.15)}}
+}
+.st-key-security_chat_corner {position:fixed;right:1.2rem;bottom:1.2rem;width:auto!important;z-index:990}
+.st-key-security_chat_corner button {border-radius:24px;box-shadow:0 4px 16px #07142144}
+[data-testid="stMainBlockContainer"] {padding-bottom:6rem}
 </style><div class="cs-banner"><h1>CyberSentinel</h1><p>Security activity and incident review</p></div>
 """, unsafe_allow_html=True)
 
@@ -49,15 +72,40 @@ def feed():
     alerts = logs + network_alerts(sample, resources())
     return sorted(alerts, key=lambda a:a["severity"]!="High"), skipped, len(sample)
 
+def alert_sidekick(alert, key):
+    st.markdown(
+        '<div class="cs-sidekick"><span class="cs-face" aria-hidden="true"><i></i><i></i></span>'
+        '<div><strong>Scout</strong>Ask about the selected finding</div></div>',
+        unsafe_allow_html=True,
+    )
+    question = st.pills("Ask Scout", ["Why this priority?", "What else could explain it?", "What should I check?"],
+                        key="scout_" + key, label_visibility="collapsed")
+    if not question:
+        return
+    alternative, verify, _ = GUIDANCE[alert["context"]]
+    if question == "Why this priority?":
+        rules = {
+            "failures": "Five distinct failures in two minutes trigger review. This account had no recent reset in the sample.",
+            "reset": "This account crossed the failure threshold. A recent reset lowers the review priority.",
+            "network": "Three detector votes produce High priority. One or two produce Medium.",
+            "device": "Eight pending connections or twelve remote ports trigger Medium. Twenty pending connections or both Medium conditions trigger High.",
+        }
+        st.info(f"{alert['severity']} priority. {rules[alert['context']]} Observed: {alert['evidence']}")
+    else:
+        st.info(alternative if question == "What else could explain it?" else verify)
+
+
 def review_alert(alert):
     st.subheader("Evidence")
     st.write(alert["evidence"])
     key = alert.get("review_key", alert["id"])
     mode_key = "mode_"+key
     draft_key = "draft_"+key
-    if st.button("Generate with local AI"):
+    alert_sidekick(alert, key)
+    if st.button("Generate with local AI", key="ai_draft", icon=":material/smart_toy:"):
         try:
-            st.session_state[draft_key], st.session_state[mode_key] = generate(alert)
+            with st.spinner("Preparing the incident draft…"):
+                st.session_state[draft_key], st.session_state[mode_key] = generate(alert)
         except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
             st.warning(f"Local generation unavailable. Check the local AI setup in README. {exc}")
     mode = st.session_state.get(mode_key,"Offline draft from Codex-authored wording")
@@ -97,6 +145,85 @@ if os.environ.get("CYBERSENTINEL_DEMO"):
             st.dataframe([{"Time (UTC)": e["time"], "Result": "Accepted" if e["accepted"] else "Failed",
                            "Failures so far": e["failures"], "Priority": sign_in_priority(e["failures"])}
                           for e in launch["recent"]], hide_index=True)
+
+
+SECURITY_TOPICS = [
+    ("Phishing", ("phishing", "suspicious link", "clicked a link", "scam", "suspicious email"),
+     "Phishing uses a convincing message to trick you into sharing information or opening something harmful.",
+     "Open the service through a known address. If you entered a password, change it from a trusted device, revoke other sessions, and report the message to your IT team."),
+    ("Ransomware", ("ransomware", "encrypted my files", "ransom note"),
+     "Ransomware can encrypt files and interrupt access to systems.",
+     "Disconnect the affected device from the network, leave evidence intact, and contact your incident-response team from another device."),
+    ("Malware", ("malware", "virus", "trojan", "infected", "spyware"),
+     "Malware is software that performs unwanted actions, such as stealing data or changing files.",
+     "If you see unexpected changes, disconnect the device from the network and record what you observed. Ask IT to inspect it using trusted security tools."),
+    ("Multi-factor authentication", ("mfa", "2fa", "multi factor", "multi-factor", "authenticator"),
+     "Multi-factor authentication requires another kind of proof in addition to a password. A security key or passkey can help protect against phishing.",
+     "Enable the strongest option your service supports, store recovery codes safely, and deny approval requests you did not initiate."),
+    ("Password safety", ("password", "credential", "account stolen", "account hacked"),
+     "A unique password limits the damage when another service loses its credentials.",
+     "Use a password manager, change exposed passwords from a trusted device, review recent sign-ins, and sign out unfamiliar sessions."),
+    ("Sign-in alerts", ("failed login", "failed sign", "brute force", "student-a", "student-b"),
+     "Repeated failures may indicate password guessing or an application retrying an old password. CyberSentinel checks the account, time window and reset history.",
+     "Compare the original events, confirm any reset with the account owner, and inspect later successful sign-ins before escalating."),
+    ("Network activity", ("tcp", "port scan", "connection", "network activity", "process id"),
+     "A TCP connection links two endpoints. CyberSentinel groups remote connections by process and flags certain patterns of pending connections or remote ports.",
+     "Select a finding to freeze its counts. Identify the process, check its expected role, and compare a later sample."),
+    ("Firewalls", ("firewall",),
+     "A firewall applies rules to decide which network traffic may pass.",
+     "Keep the device firewall enabled and review who needs a service before opening an inbound port."),
+    ("Backups", ("backup", "back up", "restore"),
+     "A backup gives you a separate copy of data for recovery after deletion, damage or an incident.",
+     "Keep a versioned copy isolated from everyday write access and periodically restore a sample file to check that recovery works."),
+    ("Alert severity", ("severity", "priority", "false positive", "false alarm"),
+     "Priority tells an analyst which finding to review first. A false positive is legitimate activity that was flagged.",
+     "Check the underlying observations, look for a plausible ordinary explanation, and document corroborating evidence."),
+]
+
+
+def submit_security_question():
+    question = st.session_state.security_question.strip()
+    if not question:
+        return
+    words = " ".join(question.casefold().split())
+    topic = max(SECURITY_TOPICS, key=lambda entry: sum(len(term) for term in entry[1] if term in words))
+    if any(term in words for term in topic[1]):
+        answer = topic[2] + " " + topic[3]
+        st.session_state.security_topic = topic[0]
+    elif st.session_state.get("security_topic") and any(term in words for term in ("next", "what should", "example", "what do i do", "more")):
+        previous = next(entry for entry in SECURITY_TOPICS if entry[0] == st.session_state.security_topic)
+        answer = previous[0] + " — " + previous[3]
+    else:
+        answer = "I can help with " + ", ".join(entry[0].lower() for entry in SECURITY_TOPICS) + ". Try asking “What should I do after a phishing email?”"
+    history = st.session_state.setdefault("security_chat_history", [])
+    history.append((question, answer))
+    del history[:-12]
+
+
+def security_chat():
+    with st.container(key="security_chat_corner"):
+        with st.popover("Security chat", icon=":material/chat_bubble:"):
+            st.subheader("Ask Scout")
+            st.caption("Local cybersecurity help · built-in answers")
+            history = st.session_state.get("security_chat_history", [])
+            with st.container(height=235):
+                if not history:
+                    st.write("What would you like to know? Try “What is MFA?” or “Why are my connections flagged?”")
+                for question, answer in history:
+                    with st.chat_message("user"):
+                        st.text(question)
+                    with st.chat_message("assistant"):
+                        st.write(answer)
+            with st.form("security_chat_form", clear_on_submit=True):
+                st.text_input("Your question", key="security_question", max_chars=400)
+                st.form_submit_button("Send", on_click=submit_security_question)
+            if history and st.button("Clear conversation", key="clear_security_chat"):
+                st.session_state.pop("security_chat_history", None)
+                st.session_state.pop("security_topic", None)
+                st.rerun()
+
+
+security_chat()
 
 
 device_mode = st.sidebar.toggle("Real-time device mode")
